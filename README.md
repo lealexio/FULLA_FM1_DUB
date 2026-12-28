@@ -1,5 +1,10 @@
 # FULLA FM1 DUB
 
+![Platform](https://img.shields.io/badge/Platform-M--VAVE%20FM--1%20(WL82)-blue)
+![Language](https://img.shields.io/badge/Language-C11-orange)
+![Sample%20Rate](https://img.shields.io/badge/Sample%20Rate-24%20kHz-green)
+![License](https://img.shields.io/badge/License-MIT-brightgreen)
+
 Open-source custom dub sound-system firmware for the **M-VAVE FM-1** (JieLi **AC7911B / WL82**, dual-core `pi32v2` @ 240 MHz, 1 MiB internal Flash, CS4344 I2S DAC, 240×240 ST7789 SPI TFT).
 
 ## Screenshots
@@ -76,3 +81,7 @@ Requires `/opt/jieli/pi32v2/bin/` and `~/jieli/fw-AC79_AIoT_SDK`:
 ```
 
 See [fulla-fm1-dub/docs/FM1_HARDWARE_MAP.md](fulla-fm1-dub/docs/FM1_HARDWARE_MAP.md) and [fulla-fm1-dub/platform/wl82/README.md](fulla-fm1-dub/platform/wl82/README.md) for verified pinouts, encoder mappings, and safe `M-Flasher` packaging instructions.
+
+## License
+
+This project is licensed under the **MIT License**.
