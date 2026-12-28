@@ -1,0 +1,39 @@
+# Personal device backups (contains unit MAC, BT pairings, chip_key, stock dump)
+backups/
+
+# Build directories & CMake artifacts
+build/
+fulla-fm1-dub/build/
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+
+# Firmware build outputs & compiled binaries
+out/
+fulla-fm1-dub/out/
+*.elf
+*.bin
+*.ufw
+*.fwsc
+*.o
+*.a
+*.d
+*.map
+*.lst
+
+# Generated PC simulator audio & screenshot previews
+*.wav
+fulla-fm1-dub/ui_*.bmp
+fulla-fm1-dub/ui_*.png
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# Editor & OS files
+.vscode/
+.DS_Store
+Thumbs.db
+*.swp
+*.tmp
+*.bak
