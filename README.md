@@ -1,6 +1,6 @@
 # FULLA FM1 DUB
 
-[![Latest Release](https://img.shields.io/github/v/release/lealexio/FULLA_FM1_DUB)](https://github.com/lealexio/FULLA_FM1_DUB/releases/latest)
+[![Latest Release](https://img.shields.io/github/v/release/lealexio/FULLA_FM1_DUB?include_prereleases)](https://github.com/lealexio/FULLA_FM1_DUB/releases)
 ![Platform](https://img.shields.io/badge/Platform-M--VAVE%20FM--1%20(WL82)-blue)
 ![Language](https://img.shields.io/badge/Language-C11-orange)
 ![Sample%20Rate](https://img.shields.io/badge/Sample%20Rate-24%20kHz-green)
@@ -8,7 +8,7 @@
 
 Open-source custom dub sound-system firmware for the **M-VAVE FM-1** (JieLi **AC7911B / WL82**, dual-core `pi32v2` @ 240 MHz, 1 MiB internal Flash, CS4344 I2S DAC, 240×240 ST7789 SPI TFT).
 
-**[Download latest release (`fulla_fm1_dub.fwsc`)](https://github.com/lealexio/FULLA_FM1_DUB/releases/latest)** — install via [M-Flasher](https://github.com/tidelands/m-flasher) (**FLASH FIRMWARE**).
+**[Download latest release (`fulla_fm1_dub.fwsc`)](https://github.com/lealexio/FULLA_FM1_DUB/releases)** — install via [M-Flasher](https://github.com/tidelands/m-flasher) (**FLASH FIRMWARE**).
 
 ## Screenshots
 
