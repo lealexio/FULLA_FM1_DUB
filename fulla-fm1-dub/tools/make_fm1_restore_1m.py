@@ -50,7 +50,7 @@ def main() -> int:
     args.out_bin.write_bytes(out)
 
     sha = hashlib.sha256(out).hexdigest()
-    meta["firmware"] = "FULLA FM1 DUB 0.1.0"
+    meta["firmware"] = "FULLA FM1 DUB 0.1.1"
     meta["sha256"] = sha
     out_json = args.out_bin.with_suffix(".json")
     out_json.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")

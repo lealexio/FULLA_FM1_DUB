@@ -6,7 +6,7 @@
 #include <stdint.h>
 
 #define FULLA_APP_NAME      "FULLA FM1 DUB"
-#define FULLA_FW_VERSION    "0.1.0"
+#define FULLA_FW_VERSION    "0.1.1"
 
 /* Core DSP audio format (locked decision: 24 kHz stereo) */
 #define FULLA_SAMPLE_RATE   24000u

@@ -32,15 +32,15 @@ static void lick_init(void *ptr, float sample_rate) {
     s->velocity = 1.0f;
 
     s->params[LICK_PARAM_PITCH] = 0.50f;
-    s->params[LICK_PARAM_DECAY] = 0.45f;
-    s->params[LICK_PARAM_SPAN]  = 0.58f;
-    s->params[LICK_PARAM_DRIVE] = 0.62f;
-    s->params[LICK_PARAM_TONE]  = 0.58f;
-    s->params[LICK_PARAM_DIRT]  = 0.25f;
-    s->params[LICK_PARAM_MOD]   = 0.18f;
-    s->params[LICK_PARAM_LEVEL] = 0.92f;
+    s->params[LICK_PARAM_DECAY] = 0.42f;
+    s->params[LICK_PARAM_SPAN]  = 0.65f;
+    s->params[LICK_PARAM_DRIVE] = 0.65f;
+    s->params[LICK_PARAM_TONE]  = 0.52f;
+    s->params[LICK_PARAM_DIRT]  = 0.30f;
+    s->params[LICK_PARAM_MOD]   = 0.22f;
+    s->params[LICK_PARAM_LEVEL] = 0.90f;
 
-    fulla_lp_set_cutoff(&s->tone_lp, 2300.0f, sample_rate);
+    fulla_lp_set_cutoff(&s->tone_lp, 1880.0f, sample_rate);
     fulla_dc_blocker_init(&s->dc, sample_rate);
     lick_reset(s);
 }
@@ -85,8 +85,8 @@ static void lick_render(void *ptr, float *out_l, float *out_r, uint32_t num_fram
     lickshot_state_t *s = (lickshot_state_t *)ptr;
     const float sr = s->sample_rate;
 
-    /* Voiced 1 octave lower to sit nicely in the dub register on F3..G5 */
-    const float pitch_mult = 0.5f * powf(2.0f, (s->params[LICK_PARAM_PITCH] - 0.5f) * 2.0f);
+    /* Voiced 2 octaves lower for authentic Benidub Lickshot deep dub register on F3..G5 */
+    const float pitch_mult = 0.25f * powf(2.0f, (s->params[LICK_PARAM_PITCH] - 0.5f) * 2.0f);
     const float span_oct = 0.5f + s->params[LICK_PARAM_SPAN] * 4.0f;
 
     float base_sec = 0.08f * powf(20.0f, s->params[LICK_PARAM_DECAY]);
@@ -94,7 +94,7 @@ static void lick_render(void *ptr, float *out_l, float *out_r, uint32_t num_fram
     if (s->mode == LICK_MODE_BOOM) base_sec *= 1.5f;
 
     const float sweep_inc = 1.0f / (base_sec * sr);
-    const float amp_mul = expf(-2.6f / (base_sec * sr));
+    const float amp_mul = expf(-2.4f / (base_sec * sr));
 
     const float fc = 320.0f * powf(30.0f, s->params[LICK_PARAM_TONE]);
     fulla_lp_set_cutoff(&s->tone_lp, fc, sr);
@@ -103,7 +103,7 @@ static void lick_render(void *ptr, float *out_l, float *out_r, uint32_t num_fram
     const float dirt  = s->params[LICK_PARAM_DIRT] * 0.5f;
     const float mod_amt = s->params[LICK_PARAM_MOD];
     const float mod_inc = (6.0f + mod_amt * 55.0f) / sr;
-    const float level = s->params[LICK_PARAM_LEVEL] * 0.90f * s->velocity;
+    const float level = s->params[LICK_PARAM_LEVEL] * 0.74f * s->velocity;
 
     for (uint32_t i = 0; i < num_frames; ++i) {
         if (s->amp_env < 1e-5f) {
@@ -113,19 +113,21 @@ static void lick_render(void *ptr, float *out_l, float *out_r, uint32_t num_fram
         }
 
         const float p = fulla_clampf(s->sweep_pos, 0.0f, 1.0f);
+        const float inv = 1.0f - p;
         float oct_off = 0.0f;
         switch (s->mode) {
             case LICK_MODE_DROP:
-                oct_off = span_oct * (1.0f - p) * (1.0f - p);
+                /* Snappy capacitor-discharge drop into thick low-end body */
+                oct_off = span_oct * inv * inv * inv;
                 break;
             case LICK_MODE_RISE:
-                oct_off = span_oct * p * p - (span_oct * 0.5f);
+                oct_off = span_oct * p * p - (span_oct * 0.35f);
                 break;
             case LICK_MODE_BOOM:
-                oct_off = (span_oct * 0.75f) * (1.0f - p) * (1.0f - p) - 1.5f;
+                oct_off = (span_oct * 0.85f) * inv * inv * inv - 0.75f;
                 break;
             default: /* LONG */
-                oct_off = span_oct * (1.0f - p);
+                oct_off = span_oct * inv * inv;
                 break;
         }
 
@@ -134,16 +136,16 @@ static void lick_render(void *ptr, float *out_l, float *out_r, uint32_t num_fram
         const float mod_val = sinf(s->mod_phase * FULLA_TWO_PI) * mod_amt * 0.6f;
 
         float freq = s->base_freq * pitch_mult * powf(2.0f, oct_off + mod_val);
-        freq = fulla_clampf(freq, 26.0f, sr * 0.45f);
+        freq = fulla_clampf(freq, 28.0f, sr * 0.45f);
 
         s->osc_phase += freq / sr;
         if (s->osc_phase >= 1.0f) s->osc_phase -= 1.0f;
 
-        /* Blend saw + sine for classic sharp dub laser / boom body */
+        /* Driven square + sine body for authentic Benidub Lickshot punch & weight */
         const float sn = sinf(s->osc_phase * FULLA_TWO_PI);
-        const float saw = s->osc_phase * 2.0f - 1.0f;
-        const float shape_mix = (s->mode == LICK_MODE_BOOM) ? 0.25f : (0.6f + dirt * 0.4f);
-        float sig = fulla_lerpf(sn, saw, shape_mix);
+        const float sq = (s->osc_phase < 0.5f) ? 1.0f : -1.0f;
+        const float shape_mix = (s->mode == LICK_MODE_BOOM) ? 0.45f : (0.70f + dirt * 0.30f);
+        float sig = fulla_lerpf(sn, sq, shape_mix);
 
         sig = fulla_tanhf((sig + dirt * sig * sig) * drive);
         sig = fulla_lp_process(&s->tone_lp, sig);
