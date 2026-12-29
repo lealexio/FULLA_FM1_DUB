@@ -63,6 +63,10 @@ void fulla_engine_init(fulla_engine_t *eng, float sample_rate,
     eng->master_gain = 0.78f;
     eng->dry_only = (!echo_stereo_buf || echo_max_frames < 16u);
     eng->battery_pct = 92u;
+
+    /* Default rapid-fire repeat trigger: 1-SHOT for NJD/PRE, 8 Hz for SYN/LICK */
+    eng->repeat_mode[MACHINE_SYN]  = 2u; /* 8 Hz */
+    eng->repeat_mode[MACHINE_LICK] = 2u; /* 8 Hz */
 }
 
 static uint32_t repeat_period_samples(uint8_t mode, float sample_rate) {

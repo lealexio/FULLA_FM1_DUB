@@ -33,14 +33,14 @@ static void lick_init(void *ptr, float sample_rate) {
 
     s->params[LICK_PARAM_PITCH] = 0.50f;
     s->params[LICK_PARAM_DECAY] = 0.45f;
-    s->params[LICK_PARAM_SPAN]  = 0.75f;
-    s->params[LICK_PARAM_DRIVE] = 0.45f;
-    s->params[LICK_PARAM_TONE]  = 0.78f;
+    s->params[LICK_PARAM_SPAN]  = 0.58f;
+    s->params[LICK_PARAM_DRIVE] = 0.62f;
+    s->params[LICK_PARAM_TONE]  = 0.58f;
     s->params[LICK_PARAM_DIRT]  = 0.25f;
     s->params[LICK_PARAM_MOD]   = 0.18f;
-    s->params[LICK_PARAM_LEVEL] = 0.85f;
+    s->params[LICK_PARAM_LEVEL] = 0.92f;
 
-    fulla_lp_set_cutoff(&s->tone_lp, 5000.0f, sample_rate);
+    fulla_lp_set_cutoff(&s->tone_lp, 2300.0f, sample_rate);
     fulla_dc_blocker_init(&s->dc, sample_rate);
     lick_reset(s);
 }
@@ -85,7 +85,8 @@ static void lick_render(void *ptr, float *out_l, float *out_r, uint32_t num_fram
     lickshot_state_t *s = (lickshot_state_t *)ptr;
     const float sr = s->sample_rate;
 
-    const float pitch_mult = powf(2.0f, (s->params[LICK_PARAM_PITCH] - 0.5f) * 2.0f);
+    /* Voiced 1 octave lower to sit nicely in the dub register on F3..G5 */
+    const float pitch_mult = 0.5f * powf(2.0f, (s->params[LICK_PARAM_PITCH] - 0.5f) * 2.0f);
     const float span_oct = 0.5f + s->params[LICK_PARAM_SPAN] * 4.0f;
 
     float base_sec = 0.08f * powf(20.0f, s->params[LICK_PARAM_DECAY]);
@@ -93,7 +94,7 @@ static void lick_render(void *ptr, float *out_l, float *out_r, uint32_t num_fram
     if (s->mode == LICK_MODE_BOOM) base_sec *= 1.5f;
 
     const float sweep_inc = 1.0f / (base_sec * sr);
-    const float amp_mul = expf(-3.2f / (base_sec * sr));
+    const float amp_mul = expf(-2.6f / (base_sec * sr));
 
     const float fc = 320.0f * powf(30.0f, s->params[LICK_PARAM_TONE]);
     fulla_lp_set_cutoff(&s->tone_lp, fc, sr);
@@ -102,7 +103,7 @@ static void lick_render(void *ptr, float *out_l, float *out_r, uint32_t num_fram
     const float dirt  = s->params[LICK_PARAM_DIRT] * 0.5f;
     const float mod_amt = s->params[LICK_PARAM_MOD];
     const float mod_inc = (6.0f + mod_amt * 55.0f) / sr;
-    const float level = s->params[LICK_PARAM_LEVEL] * 0.78f * s->velocity;
+    const float level = s->params[LICK_PARAM_LEVEL] * 0.90f * s->velocity;
 
     for (uint32_t i = 0; i < num_frames; ++i) {
         if (s->amp_env < 1e-5f) {

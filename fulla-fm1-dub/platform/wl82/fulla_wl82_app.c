@@ -174,12 +174,13 @@ void fulla_wl82_cycle_repeat_mode(void) {
 }
 
 void fulla_wl82_cycle_arp(void) {
+    static const char *const ARP_LABELS[ARP_MODE_COUNT] = {
+        "ARP OFF", "ARP UP", "ARP DOWN", "ARP RND"
+    };
     fulla_arp_mode_t a = (fulla_arp_mode_t)((g_wl82_engine.seq.arp_mode + 1u) % ARP_MODE_COUNT);
     fulla_seq_set_arp_mode(&g_wl82_engine.seq, a);
-}
-
-void fulla_wl82_toggle_seq_play(void) {
-    fulla_seq_set_playing(&g_wl82_engine.seq, !g_wl82_engine.seq.seq_playing);
+    set_top_popup_str(ARP_LABELS[a]);
+    g_bot_dirty = true;
 }
 
 void fulla_wl82_shift_octave(int delta) {
@@ -316,14 +317,27 @@ static void prepare_snapshot(void) {
     g_wl82_engine.bt_connected = (fulla_bt_is_connected() != 0);
     uint32_t vol_pct = (uint32_t)(fulla_adc_get_master() * 100.0f + 0.5f);
     static const char *const RPT_SHORT[5] = { "", "R4", "R8", "R12", "R18" };
+    static const char *const ARP_SHORT[ARP_MODE_COUNT] = { "", "AU", "AD", "AR" };
     uint8_t rmode = g_wl82_engine.repeat_mode[g_wl82_engine.active_machine];
     const char *rtag = (rmode < 5u) ? RPT_SHORT[rmode] : "";
+    const char *atag = (g_wl82_engine.seq.arp_mode < ARP_MODE_COUNT)
+                       ? ARP_SHORT[g_wl82_engine.seq.arp_mode] : "";
     /* Avoid %+d flag (unsupported in JieLi minimal snprintf -> prints NULL!) */
-    snprintf(g_diag_line, sizeof(g_diag_line), "V:%u%% %s %s %s",
+    snprintf(g_diag_line, sizeof(g_diag_line), "V:%u%% %s",
              (unsigned)vol_pct,
-             g_wl82_engine.mono_out ? "MONO" : "STER",
-             g_wl82_engine.hold ? "HLD" : "",
-             rtag);
+             g_wl82_engine.mono_out ? "MONO" : "STER");
+    size_t dlen = strlen(g_diag_line);
+    if (g_wl82_engine.hold && dlen + 4u < sizeof(g_diag_line)) {
+        snprintf(g_diag_line + dlen, sizeof(g_diag_line) - dlen, " HLD");
+        dlen = strlen(g_diag_line);
+    }
+    if (rtag[0] && dlen + 4u < sizeof(g_diag_line)) {
+        snprintf(g_diag_line + dlen, sizeof(g_diag_line) - dlen, " %s", rtag);
+        dlen = strlen(g_diag_line);
+    }
+    if (atag[0] && dlen + 3u < sizeof(g_diag_line)) {
+        snprintf(g_diag_line + dlen, sizeof(g_diag_line) - dlen, " %s", atag);
+    }
 
     fulla_engine_snapshot_ui(&g_wl82_engine, &g_wl82_ui_snap);
     g_wl82_ui_snap.diag_text = g_diag_line;

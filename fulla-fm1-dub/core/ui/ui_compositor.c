@@ -237,6 +237,9 @@ static void draw_top_bar(const strip_ctx_t *c, const fulla_ui_snapshot_t *s) {
         draw_text(c, 134, 10, "FRZ", COL_CYAN, 1);
     } else if (s->hold) {
         draw_text(c, 134, 10, "HLD", COL_CYAN, 1);
+    } else if (s->arp_mode) {
+        static const char *const arp_badges[4] = { "", "ARPU", "ARPD", "ARPR" };
+        draw_text(c, 134, 10, arp_badges[s->arp_mode & 3u], COL_CYAN, 1);
     }
 
     /* Crisp retro battery icon */

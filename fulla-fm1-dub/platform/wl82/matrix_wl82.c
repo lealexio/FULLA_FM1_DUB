@@ -45,7 +45,6 @@ extern void fulla_wl82_toggle_mono(void);
 extern void fulla_wl82_set_bt_echo_throw(bool on);
 extern void fulla_wl82_cycle_repeat_mode(void);
 extern void fulla_wl82_cycle_arp(void);
-extern void fulla_wl82_toggle_seq_play(void);
 extern void fulla_wl82_adjust_machine_level(int delta);
 extern void fulla_wl82_step_mode(int delta);
 extern void fulla_wl82_adjust_knob(uint8_t idx, int delta);
@@ -238,7 +237,7 @@ static void on_button_press(unsigned idx) {
         case 8:  fulla_wl82_go_home();           break; /* HOME */
         case 9:  fulla_bt_pair_60s();            break; /* SAVE -> PAIR 60s BT */
         case 10: fulla_wl82_cycle_arp();         break; /* ARP */
-        case 11: fulla_wl82_toggle_seq_play();   break; /* SEQ */
+        case 11: break;                                 /* SEQ (removed) */
         case 12: fulla_wl82_next_machine();      break; /* PLAY */
         case 13: fulla_wl82_toggle_hold();       break; /* REC */
         default: break;

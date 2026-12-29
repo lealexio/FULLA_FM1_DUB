@@ -141,6 +141,10 @@ int main(void) {
     const uint32_t total_frames = sr * 12u; /* 12s: 3s NJD, 3s SYN, 3s LICK, 3s PRE */
 
     fulla_engine_init(&g_eng, (float)sr, g_echo_buf, DEMO_ECHO_FRAMES);
+    assert(g_eng.repeat_mode[MACHINE_NJD] == 0u);
+    assert(g_eng.repeat_mode[MACHINE_SYN] == 2u);
+    assert(g_eng.repeat_mode[MACHINE_LICK] == 2u);
+    assert(g_eng.repeat_mode[MACHINE_PRE] == 0u);
     run_core_self_tests();
 
     FILE *f = fopen("fulla_demo_24k.wav", "wb");

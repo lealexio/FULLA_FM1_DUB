@@ -123,7 +123,9 @@ static void njd_render(void *ptr, float *out_l, float *out_r, uint32_t num_frame
     const float drive = 1.0f + s->params[NJD_PARAM_DRIVE] * 6.0f;
     const float dirt  = s->params[NJD_PARAM_DIRT] * 0.45f;
     const float level = s->params[NJD_PARAM_LEVEL] * 0.70f;
-    const float glide_coeff = (s->mode == NJD_MODE_GLIDER) ? 0.0018f : 0.08f;
+    const float glide_coeff = (s->mode == NJD_MODE_GLIDER)
+                            ? (1.0f - expf(-1.0f / (0.12f * sr))) /* ~360 ms 95% glide */
+                            : 0.08f;
 
     for (uint32_t i = 0; i < num_frames; ++i) {
         const float target_env = (s->gate || s->hold) ? 1.0f : 0.0f;
