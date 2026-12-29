@@ -1,4 +1,3 @@
-#include <assert.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdint.h>
@@ -9,6 +8,15 @@
 #include "protocol/fullanet.h"
 #include "storage/storage.h"
 #include "ui/ui_compositor.h"
+
+/* Always active regardless of NDEBUG / Release build flags. */
+#define SIM_CHECK(cond)                                                     \
+    do {                                                                    \
+        if (!(cond)) {                                                      \
+            fprintf(stderr, "FAIL %s:%d: %s\n", __FILE__, __LINE__, #cond); \
+            exit(1);                                                        \
+        }                                                                   \
+    } while (0)
 
 /* 2 seconds of stereo int16 delay buffer @ 24 kHz (192 KiB, matches WL82 Synth mode) */
 #define DEMO_ECHO_FRAMES (FULLA_SAMPLE_RATE * 2u)
@@ -95,27 +103,27 @@ static void run_core_self_tests(void) {
     fulla_preset_init_default(&p_in, 0, 0);
     uint8_t blob[512];
     size_t packed = fulla_storage_pack(FULLA_REC_PRESET, &p_in, sizeof(p_in), blob, sizeof(blob));
-    assert(packed > sizeof(p_in));
+    SIM_CHECK(packed > sizeof(p_in));
     size_t unpacked = fulla_storage_unpack(blob, packed, FULLA_REC_PRESET, &p_out, sizeof(p_out));
-    assert(unpacked == sizeof(p_out));
-    assert(memcmp(&p_in, &p_out, sizeof(p_in)) == 0);
+    SIM_CHECK(unpacked == sizeof(p_out));
+    SIM_CHECK(memcmp(&p_in, &p_out, sizeof(p_in)) == 0);
     blob[20] ^= 0x01u; /* flip one bit */
-    assert(fulla_storage_unpack(blob, packed, FULLA_REC_PRESET, &p_out, sizeof(p_out)) == 0);
+    SIM_CHECK(fulla_storage_unpack(blob, packed, FULLA_REC_PRESET, &p_out, sizeof(p_out)) == 0);
 
     /* 2. fullanet v1 SysEx encode/decode + CRC tamper test */
     const uint8_t payload[] = { 0x00, 0x7F, 0x80, 0xFF, 0x42, 'O', 'K' };
     uint8_t sysex[64];
     size_t slen = fullanet_encode(FULLANET_CMD_SET_PARAM, payload, sizeof(payload), sysex, sizeof(sysex));
-    assert(slen > 0 && sysex[0] == 0xF0u && sysex[slen - 1u] == 0xF7u);
+    SIM_CHECK(slen > 0 && sysex[0] == 0xF0u && sysex[slen - 1u] == 0xF7u);
     for (size_t i = 1; i < slen - 1u; ++i) {
-        assert((sysex[i] & 0x80u) == 0u); /* strictly MIDI 7-bit safe */
+        SIM_CHECK((sysex[i] & 0x80u) == 0u); /* strictly MIDI 7-bit safe */
     }
     fullanet_msg_t msg;
-    assert(fullanet_decode(sysex, slen, &msg));
-    assert(msg.cmd == FULLANET_CMD_SET_PARAM && msg.payload_len == sizeof(payload));
-    assert(memcmp(msg.payload, payload, sizeof(payload)) == 0);
+    SIM_CHECK(fullanet_decode(sysex, slen, &msg));
+    SIM_CHECK(msg.cmd == FULLANET_CMD_SET_PARAM && msg.payload_len == sizeof(payload));
+    SIM_CHECK(memcmp(msg.payload, payload, sizeof(payload)) == 0);
     sysex[6] ^= 0x04u;
-    assert(!fullanet_decode(sysex, slen, &msg));
+    SIM_CHECK(!fullanet_decode(sysex, slen, &msg));
 
     /* 3. UI strip-render equivalence (32-row DMA strips == full 240x240) */
     fulla_ui_snapshot_t snap;
@@ -129,7 +137,7 @@ static void run_core_self_tests(void) {
         memcpy(&g_fb_strip_test[(uint32_t)y * FULLA_LCD_WIDTH], strip_buf,
                (size_t)h * FULLA_LCD_WIDTH * sizeof(uint16_t));
     }
-    assert(memcmp(g_fb_full, g_fb_strip_test, sizeof(g_fb_full)) == 0);
+    SIM_CHECK(memcmp(g_fb_full, g_fb_strip_test, sizeof(g_fb_full)) == 0);
     /* Save boot splash preview (65% loaded) */
     fulla_ui_render_splash(g_fb_full, 0, FULLA_LCD_HEIGHT, 65u);
     save_bmp_rgb565("ui_splash.bmp", g_fb_full);
@@ -141,10 +149,10 @@ int main(void) {
     const uint32_t total_frames = sr * 12u; /* 12s: 3s NJD, 3s SYN, 3s LICK, 3s PRE */
 
     fulla_engine_init(&g_eng, (float)sr, g_echo_buf, DEMO_ECHO_FRAMES);
-    assert(g_eng.repeat_mode[MACHINE_NJD] == 0u);
-    assert(g_eng.repeat_mode[MACHINE_SYN] == 2u);
-    assert(g_eng.repeat_mode[MACHINE_LICK] == 2u);
-    assert(g_eng.repeat_mode[MACHINE_PRE] == 0u);
+    SIM_CHECK(g_eng.repeat_mode[MACHINE_NJD] == 0u);
+    SIM_CHECK(g_eng.repeat_mode[MACHINE_SYN] == 2u);
+    SIM_CHECK(g_eng.repeat_mode[MACHINE_LICK] == 2u);
+    SIM_CHECK(g_eng.repeat_mode[MACHINE_PRE] == 0u);
     run_core_self_tests();
 
     FILE *f = fopen("fulla_demo_24k.wav", "wb");

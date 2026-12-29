@@ -13,47 +13,14 @@ import pathlib
 import struct
 import sys
 
-APP_BASE = 0x4000
+from jieli_fmt import APP_BASE, crc16 as jl_crc16, make_jlfs_entry, sfc_transform
+
 ENTRY_ADDR = 0x2000120
-
-
-def jl_crc16(data: bytes) -> int:
-    crc = 0
-    for b in data:
-        crc ^= b << 8
-        for _ in range(8):
-            crc = ((crc << 1) ^ (0x1021 if (crc & 0x8000) else 0)) & 0xFFFF
-    return crc
-
-
-def sfc_stream(key: int) -> bytes:
-    out = bytearray(32)
-    k = key & 0xFFFF
-    for i in range(32):
-        out[i] = k & 0xFF
-        k = ((k << 1) ^ (0x1021 if (k & 0x8000) else 0)) & 0xFFFF
-    return bytes(out)
-
-
-def sfc_transform(data: bytes, start_addr: int, chip_key: int) -> bytes:
-    if len(data) % 32 != 0:
-        raise ValueError("SFC region length must be a multiple of 32 bytes")
-    out = bytearray(len(data))
-    for off in range(0, len(data), 32):
-        addr = start_addr + off
-        ks = sfc_stream(chip_key ^ ((addr - APP_BASE) >> 2))
-        block = data[off : off + 32]
-        out[off : off + 32] = bytes(a ^ b for a, b in zip(block, ks))
-    return bytes(out)
 
 
 def make_entry(addr: int, length: int, attr: int, data_crc: int, name: bytes,
                res: int = 0xFF, idx: int = 0) -> bytes:
-    name_field = (name + b"\x00" + b"\xFF" * 16)[:16]
-    body = struct.pack("<HIIBBH", data_crc, addr, length, attr, res, idx) + name_field
-    assert len(body) == 30
-    hdr_crc = jl_crc16(body)
-    return struct.pack("<H", hdr_crc) + body
+    return make_jlfs_entry(data_crc, addr, length, attr, res, idx, name.decode("ascii"))
 
 
 def main() -> int:

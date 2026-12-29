@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  sim-and-tests:
+    name: Build & CTest (${{ matrix.build_type }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        build_type: [Debug, Release]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: >
+          cmake -S fulla-fm1-dub -B build-${{ matrix.build_type }}
+          -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
+          -DFULLA_ENABLE_WERROR=ON
+
+      - name: Build
+        run: cmake --build build-${{ matrix.build_type }} --parallel
+
+      - name: Run CTest
+        run: ctest --test-dir build-${{ matrix.build_type }} --output-on-failure
+
+  python-tools:
+    name: Python packaging helpers
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Syntax check tools
+        run: python3 -m py_compile fulla-fm1-dub/tools/*.py
+
+      - name: Self-test JieLi format helpers
+        run: python3 fulla-fm1-dub/tools/jieli_fmt.py

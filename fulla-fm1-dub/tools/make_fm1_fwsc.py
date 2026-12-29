@@ -22,7 +22,8 @@ import pathlib
 import struct
 import sys
 
-APP_BASE = 0x4000
+from jieli_fmt import APP_BASE, crc16, enc_inplace, make_jlfs_entry, sfc_inplace
+
 APP_SLOT = 0x8DFBC
 FLASH_SIZE = 0x93000
 ENTRY_XIP = 0x02000120
@@ -41,37 +42,6 @@ FWSC_BLOCK = 0x30
 FWSC_KEEP = 0x2F
 
 
-def _make_crc_table():
-    table = []
-    for i in range(256):
-        c = i << 8
-        for _ in range(8):
-            c = ((c << 1) ^ 0x1021) if (c & 0x8000) else (c << 1)
-        table.append(c & 0xFFFF)
-    return tuple(table)
-
-
-_CRC_TABLE = _make_crc_table()
-
-
-def crc16(data: bytes, crc: int = 0) -> int:
-    for b in data:
-        crc = ((crc << 8) & 0xFFFF) ^ _CRC_TABLE[((crc >> 8) ^ b) & 0xFF]
-    return crc
-
-
-def enc_inplace(buf: bytearray, off: int, size: int, key: int = 0xFFFF) -> None:
-    k = key & 0xFFFF
-    for i in range(size):
-        buf[off + i] ^= k & 0xFF
-        k = ((k << 1) ^ (0x1021 if (k & 0x8000) else 0)) & 0xFFFF
-
-
-def sfc_inplace(buf: bytearray, off: int, size: int, base: int, key: int) -> None:
-    for i in range(0, size, 32):
-        enc_inplace(buf, off + i, min(size - i, 32), key ^ ((off + i - base) >> 2))
-
-
 def chipkey_decode(blob: bytes) -> int:
     s = sum(blob[:16]) & 0xFF
     if s >= 0xE0:
@@ -88,29 +58,6 @@ def make_key_blob(key: int) -> bytes:
     raw = bytes(d)
     assert chipkey_decode(raw) == key
     return raw + struct.pack("<H", crc16(raw))
-
-
-def make_jlfs_entry(dcrc: int, offset: int, size: int, flags: int, resvd: int,
-                    index: int, name, fill: int = 0xFF) -> bytes:
-    if isinstance(name, (bytes, bytearray)):
-        nm = bytes(name)
-        assert len(nm) == 16
-    else:
-        raw_name = name.encode("ascii") + b"\x00"
-        if len(raw_name) > 16:
-            raise ValueError(f"JLFS entry name too long: {name!r}")
-        nm = raw_name + bytes([fill]) * (16 - len(raw_name))
-    body = struct.pack(
-        "<HIIBBH16s",
-        dcrc,
-        offset & 0xFFFFFFFF,
-        size & 0xFFFFFFFF,
-        flags,
-        resvd,
-        index,
-        nm,
-    )
-    return struct.pack("<H", crc16(body)) + body
 
 
 def read_sdk_file(sdk_root: pathlib.Path, rel: str) -> bytes:

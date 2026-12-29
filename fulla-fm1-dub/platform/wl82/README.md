@@ -40,4 +40,4 @@ git clone --depth 1 https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git
 
 - Keep `m-bootloader` at `0x00000-0x03FFF` untouched during normal app updates.
 - Back up the full 1 MiB flash before writing anything.
-- Use `m-flasher` or the browser WebMIDI updater (`../../web/index.html`).
+- Use `M-Flasher` (**FLASH FIRMWARE**) to install `fulla_fm1_dub.fwsc` (browser WebMIDI updater is planned).

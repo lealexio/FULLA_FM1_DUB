@@ -26,11 +26,17 @@ cd "${WORK}"
 /opt/jieli/postbuild/isd_download isd_config.ini \
     -gen2 -tonorflash -dev wl82 -boot 0x1c02000 -div1 -wait 300 \
     -uboot uboot.boot -app app.bin cfg_tool.bin \
-    -output-fw jl_isd.fw -extend-bin 2>&1 || true
+    -output-fw jl_isd.fw -extend-bin
 
 ls -lh "${WORK}"
+found=0
 for f in jl_isd.fw jl_isd.bin; do
     if [[ -f "${WORK}/${f}" ]]; then
         cp -f "${WORK}/${f}" "${OUT_DIR}/fulla_fm1_dub_${f}"
+        found=1
     fi
 done
+if [[ "${found}" -eq 0 ]]; then
+    echo "ERROR: isd_download did not produce jl_isd.fw or jl_isd.bin" >&2
+    exit 1
+fi

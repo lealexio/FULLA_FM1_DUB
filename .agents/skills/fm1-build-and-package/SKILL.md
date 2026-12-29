@@ -21,7 +21,7 @@ Follow these steps to produce a verified, safe-to-flash image without overwritin
 
 1. **Compile and link the WL82 firmware + extract `app.bin`:**
    ```powershell
-   wsl -d Ubuntu -- <repo-wsl-path>/fulla-fm1-dub/platform/wl82/build_bringup.sh
+   wsl -d Ubuntu -- <repo-wsl-path>/fulla-fm1-dub/platform/wl82/build_firmware.sh
    ```
    Confirm:
    - Exits `0` with `+LINKED ../../../../../cpu/wl82/tools/fulla_fm1_dub.elf`.

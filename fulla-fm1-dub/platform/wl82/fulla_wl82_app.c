@@ -10,13 +10,12 @@
 #include "bt_wl82.h"
 
 /*
- * FULLA FM1 DUB — WL82 (AC7911B) platform adapter skeleton.
+ * FULLA FM1 DUB — WL82 (AC7911B) platform adapter.
  * Core 0: UI strip compositor (240x32 RGB565 DMA = 15 KiB), input scan, BT A2DP, USB-MIDI.
  * Core 1: real-time 24 kHz stereo DSP (zero malloc, zero flash writes).
  *
- * Delay buffer budget (locked in PLAN_FULLA_AUDIO_FM1_DUB.md):
- *   Synth mode:     ~2.0s stereo int16 @ 24 kHz (192 KiB)
- *   BT Preamp mode: ~1.2s stereo int16 @ 24 kHz (115 KiB)
+ * Current echo delay buffer allocation: 1.0 s stereo int16 @ 24 kHz (96 KiB),
+ * leaving headroom for the Classic BT A2DP SBC stack and 32 KiB jitter ring.
  */
 
 #define WL82_ECHO_FRAMES_DEFAULT (FULLA_SAMPLE_RATE * 1u) /* 96 KiB conservative default */

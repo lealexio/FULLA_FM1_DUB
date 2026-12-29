@@ -53,25 +53,31 @@ Open-source custom dub sound-system firmware for the **M-VAVE FM-1** (JieLi **AC
 
 ```text
 .
-├── PLAN_FULLA_AUDIO_FM1_DUB.md   # Architecture & roadmap
-├── AGENTS.md                     # Build & hardware invariants
+├── docs/
+│   ├── PLAN_FULLA_AUDIO_FM1_DUB.md  # Original architecture & roadmap
+│   └── images/                      # README UI screenshots
+├── AGENTS.md                        # Build & hardware invariants
+├── CHANGELOG.md                     # Release history
+├── LICENSE                          # MIT License
 └── fulla-fm1-dub/
-    ├── core/                     # Portable C11 DSP, UI compositor, protocol, storage
-    ├── platform/sim/             # PC simulator & WAV renderer (CMake)
-    ├── platform/wl82/            # AC7911B/WL82 drivers & SDK build scripts (WSL2)
-    ├── tools/                    # Sprite/logo generators & FM-1 Flash image builders
-    ├── web/                      # Browser WebMIDI studio (fullanet v1)
-    └── docs/FM1_HARDWARE_MAP.md  # Verified FM-1 pinout & control matrix
+    ├── core/                        # Portable C11 DSP, UI compositor, protocol, storage
+    ├── platform/sim/                # PC simulator, WAV renderer & CTest unit tests
+    ├── platform/wl82/               # AC7911B/WL82 drivers & SDK build scripts (WSL2)
+    ├── tools/                       # Sprite/logo generators & FM-1 Flash image builders
+    └── docs/FM1_HARDWARE_MAP.md     # Verified FM-1 pinout & control matrix
 ```
+
+*Planned:* `fulla-fm1-dub/web/` (browser WebMIDI studio & updater using `fullanet v1`).
 
 ## Quick Start
 
-### PC Simulator (WSL2 / Linux)
+### PC Simulator & Tests (WSL2 / Linux)
 
 ```bash
 cd fulla-fm1-dub
 cmake -S . -B build
 cmake --build build
+ctest --test-dir build --output-on-failure
 ./build/fulla_sim_demo
 ```
 
@@ -80,11 +86,11 @@ cmake --build build
 Requires `/opt/jieli/pi32v2/bin/` and `~/jieli/fw-AC79_AIoT_SDK`:
 
 ```bash
-./fulla-fm1-dub/platform/wl82/build_bringup.sh
+./fulla-fm1-dub/platform/wl82/build_firmware.sh
 ```
 
 See [fulla-fm1-dub/docs/FM1_HARDWARE_MAP.md](fulla-fm1-dub/docs/FM1_HARDWARE_MAP.md) and [fulla-fm1-dub/platform/wl82/README.md](fulla-fm1-dub/platform/wl82/README.md) for verified pinouts, encoder mappings, and safe `M-Flasher` packaging instructions.
 
 ## License
 
-This project is licensed under the **MIT License**.
+This project is licensed under the [MIT License](LICENSE). See [CHANGELOG.md](CHANGELOG.md) for release notes.

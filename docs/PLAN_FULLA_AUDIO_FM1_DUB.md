@@ -1,7 +1,7 @@
 # Engineering Plan — **FULLA FM1 DUB** Firmware
 
-> **Status:** Architecture locked — Ready for Phase 0  
-> **License / Model:** Open Source (no code encryption, no DRM)  
+> **Status:** Historical design plan — v0.1.1 shipped (see root `README.md` and `CHANGELOG.md` for current status)  
+> **License / Model:** MIT Open Source (no code encryption, no DRM)  
 > **Language:** English everywhere (UI, source code, comments, documentation, protocols)  
 > **Target Hardware:** M-VAVE FM-1 (JieLi **AC7911B / WL82**, dual-core `pi32v2` @ 240 MHz, 1 MiB NOR Flash, CS4344 I²S DAC, 240×240 SPI TFT)  
 > **Branding:** `FULLA FM1 DUB` (boot screen, Bluetooth device name, USB MIDI name)

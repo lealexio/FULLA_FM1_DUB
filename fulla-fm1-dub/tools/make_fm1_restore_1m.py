@@ -12,11 +12,21 @@ import argparse
 import hashlib
 import json
 import pathlib
+import re
 import sys
 
 TOTAL_FLASH = 0x100000  # 1 MiB
 APP_BASE = 0x04000
 OLD_APP_END = 0x93000   # End of stock app region observed in backup
+
+
+def read_fw_version() -> str:
+    types_h = pathlib.Path(__file__).resolve().parent.parent / "core" / "fulla_types.h"
+    if types_h.is_file():
+        m = re.search(r'#define\s+FULLA_FW_VERSION\s+"([^"]+)"', types_h.read_text(encoding="utf-8"))
+        if m:
+            return m.group(1)
+    return "dev"
 
 
 def main() -> int:
@@ -25,6 +35,7 @@ def main() -> int:
     ap.add_argument("--backup-json", required=True, type=pathlib.Path)
     ap.add_argument("--app-area-enc", required=True, type=pathlib.Path)
     ap.add_argument("--out-bin", required=True, type=pathlib.Path)
+    ap.add_argument("--version", default=None, help="Firmware version label (defaults to FULLA_FW_VERSION)")
     args = ap.parse_args()
 
     bk = bytearray(args.backup_bin.read_bytes())
@@ -49,8 +60,9 @@ def main() -> int:
     args.out_bin.parent.mkdir(parents=True, exist_ok=True)
     args.out_bin.write_bytes(out)
 
+    version = args.version or read_fw_version()
     sha = hashlib.sha256(out).hexdigest()
-    meta["firmware"] = "FULLA FM1 DUB 0.1.1"
+    meta["firmware"] = f"FULLA FM1 DUB {version}"
     meta["sha256"] = sha
     out_json = args.out_bin.with_suffix(".json")
     out_json.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
