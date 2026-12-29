@@ -1,11 +1,14 @@
 # FULLA FM1 DUB
 
+[![Latest Release](https://img.shields.io/github/v/release/lealexio/FULLA_FM1_DUB)](https://github.com/lealexio/FULLA_FM1_DUB/releases/latest)
 ![Platform](https://img.shields.io/badge/Platform-M--VAVE%20FM--1%20(WL82)-blue)
 ![Language](https://img.shields.io/badge/Language-C11-orange)
 ![Sample%20Rate](https://img.shields.io/badge/Sample%20Rate-24%20kHz-green)
 ![License](https://img.shields.io/badge/License-MIT-brightgreen)
 
 Open-source custom dub sound-system firmware for the **M-VAVE FM-1** (JieLi **AC7911B / WL82**, dual-core `pi32v2` @ 240 MHz, 1 MiB internal Flash, CS4344 I2S DAC, 240×240 ST7789 SPI TFT).
+
+**[Download latest release (`fulla_fm1_dub.fwsc`)](https://github.com/lealexio/FULLA_FM1_DUB/releases/latest)** — install via [M-Flasher](https://github.com/tidelands/m-flasher) (**FLASH FIRMWARE**).
 
 ## Screenshots
 
@@ -23,10 +26,10 @@ Open-source custom dub sound-system firmware for the **M-VAVE FM-1** (JieLi **AC
 - **4 Sound Machines:**
   - `NJD` — Classic Dub Siren (`CLASSIC`, `DEEP`, `HIGH ALARM`, `GLIDER`)
   - `SYN` — Synare Percussion & UFO Synth
-  - `LICK` — Lickshot Laser Drops & Booms
+  - `LICK` — Benidub-style Lickshot dub laser drops & booms
   - `PRE` — 4-Band Full-Kill Dub Isolator Preamp (`SUB`, `BASS`, `MID`, `TOP`)
 - **Bluetooth Audio (A2DP Sink SBC):** Plays live through the `PRE` 4-band isolator (and underneath `NJD`/`SYN`/`LICK`), 100% dry by default with momentary `ENV` hold-to-send into Echo/Delay, `PAIR 60s` stage lock on `SAVE`, and 341 ms jitter buffer with soft underrun fade.
-- **Dub FX, Rapid-Fire & Sequencer:** Tape / Sync / Ping-Pong Echo, Spring / Hall Reverb, rapid-fire trigger repeat (`1-SHOT / 4 / 8 / 12 / 18 Hz` on `LFO`), Arpeggiator, and 16-step Loop Sequencer.
+- **Dub FX, Rapid-Fire & Arpeggiator:** Tape / Sync / Ping-Pong Echo, Spring / Hall Reverb, per-machine rapid-fire trigger repeat (`1-SHOT / 4 / 8 / 12 / 18 Hz` on `LFO`; defaults to `8 Hz` on `SYN` & `LICK`), and Arpeggiator (`OFF / UP / DOWN / RND`) with on-screen status badges.
 - **Retro 240×240 UI:** Boot logo splash, animated pixel-art machines, triggered pre-master CRT oscilloscope, 21-LED VU meter, and live parameter bars.
 - **Open & Safe Bootloader:** Uses `m-bootloader` (`0x00000-0x03FFF` protected) + `M-Flasher` / browser WebMIDI (`fullanet v1` SysEx + CRC32).
 
@@ -39,12 +42,12 @@ Open-source custom dub sound-system firmware for the **M-VAVE FM-1** (JieLi **AC
 | `KNOB 1–4` | Active machine params (or Echo/Reverb when `FX` is toggled on) |
 | `FX` / `EDIT` | Toggle `FX` knob page (`TIME / FDBK / ECHO / REV`) / Synth page `P1 ↔ P2` |
 | `ENV` (hold) | Momentary Bluetooth → Echo/Delay throw (release to stop) |
-| `LFO` | Cycle per-machine rapid-fire trigger (`1-SHOT`, `4 Hz`, `8 Hz`, `12 Hz`, `18 Hz`) |
+| `LFO` | Cycle per-machine rapid-fire trigger (`1-SHOT`, `4 / 8 / 12 / 18 Hz`; defaults to `8 Hz` on `SYN` & `LICK`) |
 | `OCT-` / `OCT+` | Adjust active machine level (`-5%` / `+5%`, `PRE` up to `+5.1 dB`) |
 | `PRESETS` | Echo color (feedback low-pass tone) |
 | `SAVE` | Open Bluetooth `PAIR 60s` pairing window |
 | `REC` / `GLO` / `HOME` | Toggle `HOLD` / `MONO ↔ STEREO` / Jump to `NJD` |
-| `ARP` / `SEQ` | Cycle Arpeggiator / Toggle 16-step Sequencer |
+| `ARP` | Cycle Arpeggiator (`OFF / UP / DOWN / RND`) |
 
 ## Repository Structure
 
